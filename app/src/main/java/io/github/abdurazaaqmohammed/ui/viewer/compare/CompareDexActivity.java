@@ -392,7 +392,7 @@ public class CompareDexActivity extends BaseActivity {
         diffAdapter.setUnified(isUnified());
         diffListView.setLayoutManager(new LinearLayoutManager(this));
         diffListView.setAdapter(diffAdapter);
-        setupHorizontalScroll();
+        setupHorizontalScroll(); SideDiffBezierRibbonView.attach(this);
 
         TypedValue highlightTv = new TypedValue();
         if (getTheme().resolveAttribute(android.R.attr.textColorHighlight, highlightTv, true)) {

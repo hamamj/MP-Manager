@@ -499,8 +499,8 @@ public class DualDiffCanvasView extends View {
         int digits = Math.max(2, String.valueOf(maxNum).length());
         float digitW = lineNumPaint.measureText("8");
         numColWidth = Math.min(w * 0.15f, digitW * digits + panePaddingH);
-        float centerBridgeMin = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, 1f, getResources().getDisplayMetrics());
+        // Keep 3 mm clear space between the left and right line-number columns.
+        float centerBridgeMin = Math.max(0f, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, 3f, getResources().getDisplayMetrics()) - panePaddingH);
         gutterWidth = Math.min(w * 0.36f, numColWidth * 2f + centerBridgeMin);
         float contentWidth = Math.max(1f, w - minimapWidth);
         float paneWidth = Math.max(1f, (contentWidth - gutterWidth) * 0.5f);
