@@ -392,7 +392,7 @@ public class CompareDexActivity extends BaseActivity {
         diffAdapter.setUnified(isUnified());
         diffListView.setLayoutManager(new LinearLayoutManager(this));
         diffListView.setAdapter(diffAdapter);
-        setupHorizontalScroll(); SideDiffBezierRibbonView.attach(this);
+        setupHorizontalScroll(); CompareDexCanvasBridge.attach(this);
 
         TypedValue highlightTv = new TypedValue();
         if (getTheme().resolveAttribute(android.R.attr.textColorHighlight, highlightTv, true)) {
@@ -1140,7 +1140,7 @@ public class CompareDexActivity extends BaseActivity {
     }
 
     private void scrollToLineDiff(int index) {
-        if (index < 0 || index >= diffLines.size()) return;
+        if (index < 0 || index >= diffLines.size() || CompareDexCanvasBridge.scrollToLine(this, index)) return;
         if (diffListView.getLayoutManager() instanceof LinearLayoutManager lm) {
             lm.scrollToPositionWithOffset(index, 0);
         } else {
