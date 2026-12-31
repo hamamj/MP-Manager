@@ -12,7 +12,7 @@ import io.github.abdurazaaqmohammed.app.ServiceLocator;
 import io.github.abdurazaaqmohammed.domain.compare.core.LineDiff;
 import io.github.abdurazaaqmohammed.domain.compare.text.TextDiffHunk;
 import io.github.abdurazaaqmohammed.ui.editor.diff.DualDiffCanvasView;
-import io.github.abdurazaaqmohammed.ui.editor.text.TextDiffEngine;
+import io.github.abdurazaaqmohammed.util.text.TextDiffEngine;
 
 /** Makes DEX and ARSC side-by-side diffs use the same canvas renderer as AXML compare. */
 final class CompareDexCanvasBridge {
