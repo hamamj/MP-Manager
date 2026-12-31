@@ -1154,7 +1154,7 @@ public class CompareDexActivity extends BaseActivity {
 
     /** Scrolls to the first difference below the top of the view, wrapping to the start. */
     private void gotoNextDifference() {
-        if (diffPositions.isEmpty()) return;
+        if (CompareDexCanvasBridge.gotoDifference(this, true) || diffPositions.isEmpty()) return;
         int first = firstVisibleLineDiff();
         for (int position : diffPositions) {
             if (position > first) {
@@ -1167,7 +1167,7 @@ public class CompareDexActivity extends BaseActivity {
 
     /** Scrolls to the last difference above the top of the view, wrapping to the end. */
     private void gotoPreviousDifference() {
-        if (diffPositions.isEmpty()) return;
+        if (CompareDexCanvasBridge.gotoDifference(this, false) || diffPositions.isEmpty()) return;
         int first = firstVisibleLineDiff();
         for (int i = diffPositions.size() - 1; i >= 0; i--) {
             int position = diffPositions.get(i);

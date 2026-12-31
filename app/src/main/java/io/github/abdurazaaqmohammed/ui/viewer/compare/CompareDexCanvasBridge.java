@@ -17,6 +17,10 @@ import io.github.abdurazaaqmohammed.util.text.TextDiffEngine;
 /** Makes DEX and ARSC side-by-side diffs use the same canvas renderer as AXML compare. */
 final class CompareDexCanvasBridge {
 
+    private static final List<Integer> diffHunkIndices = new ArrayList<>();
+    private static final List<Integer> diffHunkLines = new ArrayList<>();
+    private static int currentDiffHunkCursor = -1;
+
     private CompareDexCanvasBridge() {
     }
 
@@ -37,6 +41,9 @@ final class CompareDexCanvasBridge {
         if (canvas == null) return;
         boolean unified = activity.isUnified();
         boolean empty = activity.diffLines.isEmpty();
+        diffHunkIndices.clear();
+        diffHunkLines.clear();
+        currentDiffHunkCursor = -1;
         if (!unified && !empty) {
             List<DualDiffCanvasView.PaneLine> left = new ArrayList<>();
             List<DualDiffCanvasView.PaneLine> right = new ArrayList<>();
@@ -44,7 +51,15 @@ final class CompareDexCanvasBridge {
                 if (line.oldNumber > 0) left.add(new DualDiffCanvasView.PaneLine(line.oldLine, line.oldNumber));
                 if (line.newNumber > 0) right.add(new DualDiffCanvasView.PaneLine(line.newLine, line.newNumber));
             }
-            canvas.setData(left, right, canvasHunks(activity.diffLines));
+            List<TextDiffEngine.DiffHunk> hunks = canvasHunks(activity.diffLines);
+            for (int i = 0; i < hunks.size(); i++) {
+                TextDiffEngine.DiffHunk hunk = hunks.get(i);
+                if (hunk.tag != com.github.difflib.text.DiffRow.Tag.EQUAL) {
+                    diffHunkIndices.add(i);
+                    diffHunkLines.add(hunk.firstDiffIndex);
+                }
+            }
+            canvas.setData(left, right, hunks);
         }
         canvas.setVisibility(!unified && !empty ? View.VISIBLE : View.GONE);
         if (listWrap != null) listWrap.setVisibility(unified && !empty ? View.VISIBLE : View.GONE);
@@ -60,14 +75,31 @@ final class CompareDexCanvasBridge {
         return out;
     }
 
+    /** Jumps to the next or previous difference when the canvas is active. */
+    static boolean gotoDifference(CompareDexActivity activity, boolean next) {
+        DualDiffCanvasView canvas = activity.findViewById(R.id.dex_diff_canvas);
+        if (canvas == null || canvas.getVisibility() != View.VISIBLE || diffHunkIndices.isEmpty()) return false;
+        currentDiffHunkCursor = next
+                ? (currentDiffHunkCursor + 1) % diffHunkIndices.size()
+                : (currentDiffHunkCursor <= 0 ? diffHunkIndices.size() - 1 : currentDiffHunkCursor - 1);
+        canvas.scrollToHunk(diffHunkIndices.get(currentDiffHunkCursor));
+        return true;
+    }
+
     /** Returns true when the canvas handled the jump. */
     static boolean scrollToLine(CompareDexActivity activity, int index) {
         DualDiffCanvasView canvas = activity.findViewById(R.id.dex_diff_canvas);
         if (canvas == null || canvas.getVisibility() != View.VISIBLE
                 || index < 0 || index >= activity.diffLines.size()) return false;
-        LineDiff line = activity.diffLines.get(index);
-        int number = line.oldNumber > 0 ? line.oldNumber : line.newNumber;
-        if (number > 0) canvas.scrollToLineNumber(number);
+        int best = -1;
+        for (int i = 0; i < diffHunkLines.size(); i++) {
+            if (diffHunkLines.get(i) <= index) best = i;
+            else break;
+        }
+        if (best >= 0) {
+            currentDiffHunkCursor = best;
+            canvas.scrollToHunk(diffHunkIndices.get(best));
+        }
         return true;
     }
 }
