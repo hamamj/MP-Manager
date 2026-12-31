@@ -15,6 +15,7 @@ import com.github.difflib.text.DiffRow;
 
 import java.util.List;
 
+import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.domain.compare.core.LineDiff;
 
 /** Draws cubic Bezier ribbons inside the 3 mm center bridge of side-by-side diff rows. */
