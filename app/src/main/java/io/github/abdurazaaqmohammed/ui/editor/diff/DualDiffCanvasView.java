@@ -739,7 +739,6 @@ public class DualDiffCanvasView extends View {
                 rightScrollY, rightPaneStart - numColWidth + panePaddingH * 0.5f, h, false,
                 rowHeight, numBaselineOffset, lineNumPaint);
 
-        canvas.drawLine((leftPaneEnd + rightPaneStart) * 0.5f, 0, (leftPaneEnd + rightPaneStart) * 0.5f, h, dividerPaint);
         canvas.drawLine(leftPaneEnd, 0, leftPaneEnd, h, dividerPaint);
         canvas.drawLine(rightPaneStart, 0, rightPaneStart, h, dividerPaint);
 
